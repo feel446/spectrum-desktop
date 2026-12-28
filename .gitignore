@@ -1,0 +1,7 @@
+/target/
+/window-check.txt
+/verification.txt
+*.exe
+*.dll
+*.pdb
+.env*

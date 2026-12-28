@@ -1,0 +1,16 @@
+[package]
+name = "spectrum"
+version = "2.1.0"
+edition = "2021"
+
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow"] }
+serde_json = "1"
+winreg = "0.55"
+image = { version="0.25", default-features=false, features=["png","jpeg"] }
+chrono = "0.4"
+windows-sys = {version="0.59",features=["Win32_Foundation","Win32_UI_WindowsAndMessaging","Win32_System_Threading","Win32_System_SystemInformation","Win32_UI_Input_KeyboardAndMouse","Win32_Graphics_Dwm","Win32_Graphics_Gdi","Win32_Media_Audio","Win32_System_LibraryLoader"]}
+
+[build-dependencies]
+image = {version="0.25", default-features=false, features=["png"]}
