@@ -179,62 +179,72 @@ pub fn wallpaper(file: &Path) -> std::io::Result<()> {
     }
     Ok(())
 }
-pub fn icons(layout: &str) -> Result<(), String> {
-    unsafe {
-        let child =
-            |parent, name: &str| FindWindowExW(parent, null_mut(), wide(name).as_ptr(), null());
-        let mut host = FindWindowW(wide("Progman").as_ptr(), null());
-        let mut view = child(host, "SHELLDLL_DefView");
-        host = null_mut();
-        while view.is_null() {
-            host = FindWindowExW(null_mut(), host, wide("WorkerW").as_ptr(), null());
-            if host.is_null() {
-                return Err("Рабочий стол недоступен".into());
-            }
-            view = child(host, "SHELLDLL_DefView")
+pub fn cursors(dir: &Path, files: &Value, title: &str) -> std::io::Result<()> {
+    let reg = key(r"Control Panel\Cursors")?;
+    let mut entries = vec![];
+    let mut files = files.clone();
+    for (role, file) in [("Pin", "aero_pin.cur"), ("Person", "aero_person.cur")] {
+        if files[role].is_null() {
+            files[role] = json!(PathBuf::from(std::env::var_os("WINDIR").unwrap())
+                .join("Cursors")
+                .join(file));
         }
-        let list = child(view, "SysListView32");
-        if GetWindowLongW(list, GWL_STYLE) & 256 != 0 {
-            return Err("Отключи автоматическое упорядочивание значков".into());
+    }
+    for (role, file) in files.as_object().ok_or(std::io::ErrorKind::InvalidData)? {
+        let path = dir.join(txt(file));
+        if !path.is_file() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                path.display().to_string(),
+            ));
         }
-        let n = SendMessageW(list, 0x1004, 0, 0) as i32;
-        if n < 1 {
-            return Err("Нет видимых значков".into());
-        }
-        let spacing = SendMessageW(list, 0x1033, 0, 0) as i32;
-        let dx = (spacing & 65535).max(85);
-        let dy = (spacing >> 16).max(105);
-        let (w, _, h) = screen();
-        let cols = if layout == "center" {
-            ((n as f32 * 1.6).sqrt().ceil() as i32).min(w / dx)
-        } else {
-            w / dx
-        }
-        .max(1);
-        let rows = ((h - 16) / dy).max(1);
-        if n > rows * cols {
-            return Err("Недостаточно места для раскладки".into());
-        }
-        for i in 0..n {
-            let col = i % cols;
-            let row = i / cols;
-            let (x, y) = if layout == "left" {
-                (15 + i / rows * dx, 10 + i % rows * dy)
+        entries.push((role.as_str(), path.display().to_string()));
+    }
+    entries.push(("", title.to_string()));
+    let old: Vec<_> = entries
+        .iter()
+        .map(|(n, _)| (*n, reg.get_raw_value(n).ok()))
+        .collect();
+    let apply = || unsafe { SystemParametersInfoW(SPI_SETCURSORS, 0, null_mut(), 0) };
+    let previous = reg.get_raw_value("Scheme Source").ok();
+    let source = if title == "Windows" { 2u32 } else { 0 };
+    let result = entries
+        .iter()
+        .try_for_each(|(n, v)| reg.set_value(n, v))
+        .and_then(|_| reg.set_value("Scheme Source", &source))
+        .and_then(|_| {
+            if apply() != 0 {
+                Ok(())
             } else {
-                (
-                    (w - (n - row * cols).min(cols) * dx) / 2 + col * dx,
-                    row * dy
-                        + if layout == "center" {
-                            (h - ((n + cols - 1) / cols) * dy) / 2
-                        } else {
-                            12
-                        },
-                )
-            };
-            if SendMessageW(list, 0x100f, i as usize, (x | (y << 16)) as isize) == 0 {
-                return Err("Проводник отклонил позицию".into());
+                Err(std::io::Error::last_os_error())
+            }
+        });
+    if result.is_err() {
+        for (n, v) in old {
+            if let Some(value) = v {
+                let _ = reg.set_raw_value(n, &value);
+            } else {
+                let _ = reg.delete_value(n);
             }
         }
-        Ok(())
+        if let Some(value) = previous {
+            let _ = reg.set_raw_value("Scheme Source", &value);
+        } else {
+            let _ = reg.delete_value("Scheme Source");
+        }
+        apply();
+    }
+    result
+}
+#[link(name = "winmm")]
+extern "system" {
+    fn PlaySoundW(file: *const u16, module: usize, flags: u32) -> i32;
+}
+pub fn music(path: Option<&Path>) -> bool {
+    unsafe {
+        match path {
+            Some(p) => PlaySoundW(wide(&p.to_string_lossy()).as_ptr(), 0, 0x2000b) != 0,
+            None => PlaySoundW(null(), 0, 0) != 0,
+        }
     }
 }

@@ -8,10 +8,31 @@ use std::{
     process::{Child, Command},
     time::{Duration, Instant},
 };
+mod app_icons;
 mod art;
+mod bar;
+mod desktop;
+mod displays;
+mod icon_editor;
+mod icon_motion;
+mod island;
+mod launch;
+mod media;
+mod online;
+mod packs;
+mod rgb;
+mod steam;
 mod studio;
 mod system;
 mod themes;
+mod transparency;
+mod tray;
+mod video;
+mod wall;
+mod weather;
+mod widgets;
+mod workshop;
+mod workspace;
 const MINT: Color32 = Color32::from_rgb(125, 233, 212);
 const VIOLET: Color32 = Color32::from_rgb(197, 175, 255);
 const BG: Color32 = Color32::from_rgb(14, 16, 27);
@@ -24,6 +45,13 @@ fn hex(s: &str) -> Vec<u8> {
         .chunks_exact(2)
         .filter_map(|b| u8::from_str_radix(std::str::from_utf8(b).ok()?, 16).ok())
         .collect()
+}
+fn base() -> PathBuf {
+    std::env::current_exe()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .to_path_buf()
 }
 fn prefs() -> PathBuf {
     PathBuf::from(std::env::var_os("APPDATA").unwrap()).join("SpectrumDesktop")
@@ -56,13 +84,56 @@ fn main() {
     }
 }
 fn run() -> Result<(), String> {
-    fs::create_dir_all(prefs()).map_err(|e| e.to_string())?;
     let args: Vec<_> = std::env::args().skip(1).collect();
     let arg = args.first().map(String::as_str).unwrap_or("");
+    if arg == "--tray" {
+        return tray::run();
+    }
+    if arg == "--autostart"
+        || !matches!(
+            arg,
+            "--wallpaper" | "--overlay" | "--screen" | "--card" | "--test"
+        )
+    {
+        if let Err(e) = tray::ensure() {
+            let _ = fs::write(prefs().join("tray-error.txt"), e);
+        }
+    }
+    if arg == "--autostart" {
+        if !system::window("", "Спектр").is_null() {
+            return Ok(());
+        }
+        let settings = load("settings.json");
+        if !settings.is_object() {
+            return Err("Не удалось прочитать настройки".into());
+        }
+        if settings["rgb_sync"] == true {
+            let _ = rgb::sync(&settings, true);
+        }
+        let walls = wall::sync(&settings, false);
+        let effects = art::start_background(&settings);
+        let cursors = studio::restore_pointer(&settings);
+        return walls.and(effects).and(cursors);
+    }
+    if arg == "--wallpaper" {
+        return wall::run_background().map_err(|e| e.to_string());
+    }
     let overlay = arg == "--overlay";
+    let _icon_lock = if overlay {
+        let Some(lock) = art::acquire(args.get(2).map(String::as_str).unwrap_or(""))
+            .map_err(|e| e.to_string())?
+        else {
+            return Ok(());
+        };
+        Some(lock)
+    } else {
+        None
+    };
     let full = matches!(arg, "--card" | "--screen");
     let parent = args.get(1).and_then(|v| v.parse().ok()).unwrap_or(0);
-    let name = if overlay {
+    let name = if arg == "--launch" {
+        "Спектр · Приложения"
+    } else if overlay {
         "Spectrum Overlay"
     } else if full {
         "Спектр — Заставка"
@@ -153,7 +224,9 @@ fn run() -> Result<(), String> {
                     s.text_styles.insert(style, FontId::proportional(16.));
                 }
             });
-            if overlay || full {
+            if arg == "--launch" {
+                Ok(Box::new(launch::Panel::default()) as Box<dyn eframe::App>)
+            } else if overlay || full {
                 Ok(Box::new(art::Show::new(ctx, arg, parent)) as Box<dyn eframe::App>)
             } else {
                 Ok(Box::new(studio::Studio::new(ctx, arg)))

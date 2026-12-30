@@ -1,21 +1,78 @@
 use super::*;
-pub const THEMES: [(&str, &str, u32, u32, u32); 10] = [
-    ("Зима", "Снежинки", 0x081936, 0x457db3, 0xb5eeff),
-    ("Сакура", "Лепестки", 0x331937, 0xe68c9e, 0xffc7dc),
-    ("Осень", "Листопад", 0x301c28, 0xca5425, 0xffbe64),
-    ("Океан", "Пузырьки", 0x021929, 0x0679a0, 0x61efff),
-    ("Космос", "Метеоры", 0x090822, 0x50238d, 0xc0adff),
-    ("Киберпанк", "Неоновый дождь", 0x10082d, 0xe51e92, 0x53faff),
+pub const THEMES: [(&str, &str, u32, u32, u32, &str); 10] = [
+    (
+        "Зима",
+        "Снежинки",
+        0x081936,
+        0x457db3,
+        0xb5eeff,
+        "spectrum-0",
+    ),
+    (
+        "Сакура",
+        "Лепестки",
+        0x331937,
+        0xe68c9e,
+        0xffc7dc,
+        "spectrum-1",
+    ),
+    (
+        "Осень",
+        "Листопад",
+        0x301c28,
+        0xca5425,
+        0xffbe64,
+        "spectrum-2",
+    ),
+    (
+        "Океан",
+        "Пузырьки",
+        0x021929,
+        0x0679a0,
+        0x61efff,
+        "spectrum-3",
+    ),
+    (
+        "Космос",
+        "Метеоры",
+        0x090822,
+        0x50238d,
+        0xc0adff,
+        "spectrum-4",
+    ),
+    (
+        "Киберпанк",
+        "Неоновый дождь",
+        0x10082d,
+        0xe51e92,
+        0x53faff,
+        "spectrum-5",
+    ),
     (
         "Тёмный минимализм",
         "Без анимации",
         0x090a0d,
         0x383c46,
         0xd3dae5,
+        "spectrum-6",
     ),
-    ("Огонь", "Искры", 0x16070f, 0xe3350f, 0xff9a38),
-    ("Природа", "Светлячки", 0x062326, 0x338260, 0xc7ff80),
-    ("RGB Gaming", "Цветные лучи", 0x090818, 0x6234ff, 0xfb73eb),
+    ("Огонь", "Искры", 0x16070f, 0xe3350f, 0xff9a38, "spectrum-7"),
+    (
+        "Природа",
+        "Светлячки",
+        0x062326,
+        0x338260,
+        0xc7ff80,
+        "spectrum-8",
+    ),
+    (
+        "RGB Gaming",
+        "Цветные лучи",
+        0x090818,
+        0x6234ff,
+        0xfb73eb,
+        "spectrum-9",
+    ),
 ];
 pub fn index(v: &Value) -> usize {
     v["theme"].as_u64().filter(|n| *n < 10).unwrap_or(0) as usize
@@ -36,7 +93,7 @@ fn hue(x: f32) -> [u8; 3] {
         .map(|s| (48. + 207. * (((x * 6. + s).rem_euclid(6.) - 3.).abs() - 1.).clamp(0., 1.)) as u8)
 }
 pub fn render(i: usize, w: u32, h: u32) -> image::RgbImage {
-    let (_, _, a, b, c) = THEMES[i];
+    let (_, _, a, b, c, _) = THEMES[i];
     let (a, b, c) = (rgb(a), rgb(b), rgb(c));
     let ratio = w as f32 / h as f32;
     image::RgbImage::from_fn(w, h, |u, v| {
@@ -184,7 +241,13 @@ pub fn fx(p: &Painter, r: Rect, i: usize, t: f32) {
 }
 #[test]
 fn theme_assets() {
-    for i in 0..THEMES.len() {
+    let catalog: Value = serde_json::from_str(include_str!("../catalog.json")).unwrap();
+    for (i, theme) in THEMES.iter().enumerate() {
+        assert!(catalog["cursors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v["id"] == theme.5));
         let img = render(i, 320, 180);
         assert_ne!(img.get_pixel(0, 0), img.get_pixel(160, 90));
     }

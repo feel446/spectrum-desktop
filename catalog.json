@@ -1,4 +1,66 @@
 {
+  "WALLPAPERS": [
+    {
+      "id": "theme-0",
+      "title": "Спектр · Зима",
+      "file": "0.png",
+      "thumb": "0.png"
+    },
+    {
+      "id": "theme-1",
+      "title": "Спектр · Сакура",
+      "file": "1.png",
+      "thumb": "1.png"
+    },
+    {
+      "id": "theme-2",
+      "title": "Спектр · Осень",
+      "file": "2.png",
+      "thumb": "2.png"
+    },
+    {
+      "id": "theme-3",
+      "title": "Спектр · Океан",
+      "file": "3.png",
+      "thumb": "3.png"
+    },
+    {
+      "id": "theme-4",
+      "title": "Спектр · Космос",
+      "file": "4.png",
+      "thumb": "4.png"
+    },
+    {
+      "id": "theme-5",
+      "title": "Спектр · Киберпанк",
+      "file": "5.png",
+      "thumb": "5.png"
+    },
+    {
+      "id": "theme-6",
+      "title": "Спектр · Тёмный минимализм",
+      "file": "6.png",
+      "thumb": "6.png"
+    },
+    {
+      "id": "theme-7",
+      "title": "Спектр · Огонь",
+      "file": "7.png",
+      "thumb": "7.png"
+    },
+    {
+      "id": "theme-8",
+      "title": "Спектр · Природа",
+      "file": "8.png",
+      "thumb": "8.png"
+    },
+    {
+      "id": "theme-9",
+      "title": "Спектр · RGB Gaming",
+      "file": "9.png",
+      "thumb": "9.png"
+    }
+  ],
   "ICON_PRESETS": [
     [
       "top",
@@ -74,6 +136,7 @@
       "#262626"
     ]
   ],
+  "MUSIC_TRACKS": [],
   "SCENES": [
     [
       "Тихий снег",
@@ -181,5 +244,273 @@
       "Золотой дождь зажёгся на рабочем столе",
       "Золотой дождь выключен"
     ]
+  },
+  "cursors": [
+    {
+      "preview": "",
+      "id": "spectrum-0",
+      "dir": "cursors/spectrum-0",
+      "title": "Спектр · Зима",
+      "files": {
+        "AppStarting": "AppStarting.cur",
+        "Hand": "Hand.cur",
+        "No": "No.cur",
+        "SizeWE": "SizeWE.cur",
+        "Help": "Help.cur",
+        "SizeNS": "SizeNS.cur",
+        "SizeAll": "SizeAll.cur",
+        "IBeam": "IBeam.cur",
+        "Arrow": "Arrow.cur",
+        "Wait": "Wait.cur",
+        "NWPen": "NWPen.cur",
+        "SizeNESW": "SizeNESW.cur",
+        "Pin": "Pin.cur",
+        "Crosshair": "Crosshair.cur",
+        "Person": "Person.cur",
+        "UpArrow": "UpArrow.cur",
+        "SizeNWSE": "SizeNWSE.cur"
+      }
+    },
+    {
+      "preview": "",
+      "id": "spectrum-1",
+      "dir": "cursors/spectrum-1",
+      "title": "Спектр · Сакура",
+      "files": {
+        "AppStarting": "AppStarting.cur",
+        "Hand": "Hand.cur",
+        "No": "No.cur",
+        "SizeWE": "SizeWE.cur",
+        "Help": "Help.cur",
+        "SizeNS": "SizeNS.cur",
+        "SizeAll": "SizeAll.cur",
+        "IBeam": "IBeam.cur",
+        "Arrow": "Arrow.cur",
+        "Wait": "Wait.cur",
+        "NWPen": "NWPen.cur",
+        "SizeNESW": "SizeNESW.cur",
+        "Pin": "Pin.cur",
+        "Crosshair": "Crosshair.cur",
+        "Person": "Person.cur",
+        "UpArrow": "UpArrow.cur",
+        "SizeNWSE": "SizeNWSE.cur"
+      }
+    },
+    {
+      "preview": "",
+      "id": "spectrum-2",
+      "dir": "cursors/spectrum-2",
+      "title": "Спектр · Осень",
+      "files": {
+        "AppStarting": "AppStarting.cur",
+        "Hand": "Hand.cur",
+        "No": "No.cur",
+        "SizeWE": "SizeWE.cur",
+        "Help": "Help.cur",
+        "SizeNS": "SizeNS.cur",
+        "SizeAll": "SizeAll.cur",
+        "IBeam": "IBeam.cur",
+        "Arrow": "Arrow.cur",
+        "Wait": "Wait.cur",
+        "NWPen": "NWPen.cur",
+        "SizeNESW": "SizeNESW.cur",
+        "Pin": "Pin.cur",
+        "Crosshair": "Crosshair.cur",
+        "Person": "Person.cur",
+        "UpArrow": "UpArrow.cur",
+        "SizeNWSE": "SizeNWSE.cur"
+      }
+    },
+    {
+      "preview": "",
+      "id": "spectrum-3",
+      "dir": "cursors/spectrum-3",
+      "title": "Спектр · Океан",
+      "files": {
+        "AppStarting": "AppStarting.cur",
+        "Hand": "Hand.cur",
+        "No": "No.cur",
+        "SizeWE": "SizeWE.cur",
+        "Help": "Help.cur",
+        "SizeNS": "SizeNS.cur",
+        "SizeAll": "SizeAll.cur",
+        "IBeam": "IBeam.cur",
+        "Arrow": "Arrow.cur",
+        "Wait": "Wait.cur",
+        "NWPen": "NWPen.cur",
+        "SizeNESW": "SizeNESW.cur",
+        "Pin": "Pin.cur",
+        "Crosshair": "Crosshair.cur",
+        "Person": "Person.cur",
+        "UpArrow": "UpArrow.cur",
+        "SizeNWSE": "SizeNWSE.cur"
+      }
+    },
+    {
+      "preview": "",
+      "id": "spectrum-4",
+      "dir": "cursors/spectrum-4",
+      "title": "Спектр · Космос",
+      "files": {
+        "AppStarting": "AppStarting.cur",
+        "Hand": "Hand.cur",
+        "No": "No.cur",
+        "SizeWE": "SizeWE.cur",
+        "Help": "Help.cur",
+        "SizeNS": "SizeNS.cur",
+        "SizeAll": "SizeAll.cur",
+        "IBeam": "IBeam.cur",
+        "Arrow": "Arrow.cur",
+        "Wait": "Wait.cur",
+        "NWPen": "NWPen.cur",
+        "SizeNESW": "SizeNESW.cur",
+        "Pin": "Pin.cur",
+        "Crosshair": "Crosshair.cur",
+        "Person": "Person.cur",
+        "UpArrow": "UpArrow.cur",
+        "SizeNWSE": "SizeNWSE.cur"
+      }
+    },
+    {
+      "preview": "",
+      "id": "spectrum-5",
+      "dir": "cursors/spectrum-5",
+      "title": "Спектр · Киберпанк",
+      "files": {
+        "AppStarting": "AppStarting.cur",
+        "Hand": "Hand.cur",
+        "No": "No.cur",
+        "SizeWE": "SizeWE.cur",
+        "Help": "Help.cur",
+        "SizeNS": "SizeNS.cur",
+        "SizeAll": "SizeAll.cur",
+        "IBeam": "IBeam.cur",
+        "Arrow": "Arrow.cur",
+        "Wait": "Wait.cur",
+        "NWPen": "NWPen.cur",
+        "SizeNESW": "SizeNESW.cur",
+        "Pin": "Pin.cur",
+        "Crosshair": "Crosshair.cur",
+        "Person": "Person.cur",
+        "UpArrow": "UpArrow.cur",
+        "SizeNWSE": "SizeNWSE.cur"
+      }
+    },
+    {
+      "preview": "",
+      "id": "spectrum-6",
+      "dir": "cursors/spectrum-6",
+      "title": "Спектр · Тёмный минимализм",
+      "files": {
+        "AppStarting": "AppStarting.cur",
+        "Hand": "Hand.cur",
+        "No": "No.cur",
+        "SizeWE": "SizeWE.cur",
+        "Help": "Help.cur",
+        "SizeNS": "SizeNS.cur",
+        "SizeAll": "SizeAll.cur",
+        "IBeam": "IBeam.cur",
+        "Arrow": "Arrow.cur",
+        "Wait": "Wait.cur",
+        "NWPen": "NWPen.cur",
+        "SizeNESW": "SizeNESW.cur",
+        "Pin": "Pin.cur",
+        "Crosshair": "Crosshair.cur",
+        "Person": "Person.cur",
+        "UpArrow": "UpArrow.cur",
+        "SizeNWSE": "SizeNWSE.cur"
+      }
+    },
+    {
+      "preview": "",
+      "id": "spectrum-7",
+      "dir": "cursors/spectrum-7",
+      "title": "Спектр · Огонь",
+      "files": {
+        "AppStarting": "AppStarting.cur",
+        "Hand": "Hand.cur",
+        "No": "No.cur",
+        "SizeWE": "SizeWE.cur",
+        "Help": "Help.cur",
+        "SizeNS": "SizeNS.cur",
+        "SizeAll": "SizeAll.cur",
+        "IBeam": "IBeam.cur",
+        "Arrow": "Arrow.cur",
+        "Wait": "Wait.cur",
+        "NWPen": "NWPen.cur",
+        "SizeNESW": "SizeNESW.cur",
+        "Pin": "Pin.cur",
+        "Crosshair": "Crosshair.cur",
+        "Person": "Person.cur",
+        "UpArrow": "UpArrow.cur",
+        "SizeNWSE": "SizeNWSE.cur"
+      }
+    },
+    {
+      "preview": "",
+      "id": "spectrum-8",
+      "dir": "cursors/spectrum-8",
+      "title": "Спектр · Природа",
+      "files": {
+        "AppStarting": "AppStarting.cur",
+        "Hand": "Hand.cur",
+        "No": "No.cur",
+        "SizeWE": "SizeWE.cur",
+        "Help": "Help.cur",
+        "SizeNS": "SizeNS.cur",
+        "SizeAll": "SizeAll.cur",
+        "IBeam": "IBeam.cur",
+        "Arrow": "Arrow.cur",
+        "Wait": "Wait.cur",
+        "NWPen": "NWPen.cur",
+        "SizeNESW": "SizeNESW.cur",
+        "Pin": "Pin.cur",
+        "Crosshair": "Crosshair.cur",
+        "Person": "Person.cur",
+        "UpArrow": "UpArrow.cur",
+        "SizeNWSE": "SizeNWSE.cur"
+      }
+    },
+    {
+      "preview": "",
+      "id": "spectrum-9",
+      "dir": "cursors/spectrum-9",
+      "title": "Спектр · RGB Gaming",
+      "files": {
+        "AppStarting": "AppStarting.cur",
+        "Hand": "Hand.cur",
+        "No": "No.cur",
+        "SizeWE": "SizeWE.cur",
+        "Help": "Help.cur",
+        "SizeNS": "SizeNS.cur",
+        "SizeAll": "SizeAll.cur",
+        "IBeam": "IBeam.cur",
+        "Arrow": "Arrow.cur",
+        "Wait": "Wait.cur",
+        "NWPen": "NWPen.cur",
+        "SizeNESW": "SizeNESW.cur",
+        "Pin": "Pin.cur",
+        "Crosshair": "Crosshair.cur",
+        "Person": "Person.cur",
+        "UpArrow": "UpArrow.cur",
+        "SizeNWSE": "SizeNWSE.cur"
+      }
+    }
+  ],
+  "defaults": {
+    "Arrow": "aero_arrow.cur",
+    "Help": "aero_helpsel.cur",
+    "AppStarting": "aero_working.ani",
+    "Wait": "aero_busy.ani",
+    "IBeam": "beam_r.cur",
+    "NWPen": "aero_pen.cur",
+    "No": "aero_unavail.cur",
+    "SizeNS": "aero_ns.cur",
+    "SizeWE": "aero_ew.cur",
+    "SizeNWSE": "aero_nwse.cur",
+    "SizeNESW": "aero_nesw.cur",
+    "SizeAll": "aero_move.cur",
+    "UpArrow": "aero_up.cur",
+    "Hand": "aero_link.cur"
   }
 }

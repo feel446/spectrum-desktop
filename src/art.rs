@@ -273,9 +273,113 @@ pub fn globe(p: &Painter, center: Pos2, t: f32, shake: f32) {
         GOLD,
     );
 }
+const SESSION: &str = "icon-session.json";
+pub fn sync_overlay(c: &Value, paused: bool) -> Result<(), String> {
+    let enabled = !paused
+        && (c["desktop_live"] != false || c["match_taskbar_icons"] == true || has_effects(c));
+    launch_overlay(enabled, std::process::id())
+}
+fn has_effects(c: &Value) -> bool {
+    c["island"] == true
+        || widgets::enabled(c)
+        || c["effects"].as_array().is_some_and(|list| !list.is_empty())
+}
+fn background_enabled(c: &Value) -> bool {
+    let (desk, bar) = motion(c);
+    desk || bar || has_effects(c)
+}
+fn background_config(c: &mut Value) {
+    let (desk, bar) = motion(c);
+    c["desktop_live"] = json!(desk);
+    c["match_taskbar_icons"] = json!(bar);
+}
+pub fn start_background(c: &Value) -> Result<(), String> {
+    launch_overlay(background_enabled(c), 0)
+}
+#[test]
+fn effects_survive_without_icon_animation() {
+    let mut c = json!({"desktop_live":true,"animate_desktop":false,"match_taskbar_icons":true,"animate_bar":false});
+    assert!(!background_enabled(&c));
+    let selected = json!([
+        "theme-4",
+        "snow",
+        "fox",
+        "garland",
+        "cursor_trail",
+        "taskbar_garland",
+        "fireworks"
+    ]);
+    c["effects"] = selected.clone();
+    assert!(background_enabled(&c));
+    background_config(&mut c);
+    assert_eq!(motion(&c), (false, false));
+    assert_eq!(c["effects"], selected);
+    assert!(background_enabled(&c));
+    c["effects"] = json!([]);
+    assert!(!background_enabled(&c));
+}
+fn launch_overlay(enabled: bool, parent: u32) -> Result<(), String> {
+    let id = if enabled {
+        format!(
+            "{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        )
+    } else {
+        String::new()
+    };
+    save(SESSION, &json!(id))?;
+    if enabled {
+        Command::new(std::env::current_exe().map_err(|e| e.to_string())?)
+            .args(["--overlay", &parent.to_string(), &id])
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+pub fn acquire(id: &str) -> std::io::Result<Option<fs::File>> {
+    if id.is_empty() {
+        return Ok(None);
+    }
+    let lock = fs::OpenOptions::new()
+        .create(true)
+        .read(true)
+        .write(true)
+        .truncate(false)
+        .open(prefs().join("icon-player.lock"))?;
+    lock.lock()?;
+    Ok((load(SESSION) == id).then_some(lock))
+}
+fn motion(c: &Value) -> (bool, bool) {
+    (
+        c["desktop_live"] != false && c["animate_desktop"] != false,
+        c["match_taskbar_icons"] == true && c["animate_bar"] != false,
+    )
+}
+#[test]
+fn independent_background_icons() {
+    assert_eq!(motion(&json!({"match_taskbar_icons":true})), (true, true));
+    assert_eq!(
+        motion(&json!({"desktop_live":false,"match_taskbar_icons":true})),
+        (false, true)
+    );
+    assert_eq!(
+        motion(&json!({"match_taskbar_icons":true,"animate_bar":false})),
+        (true, false)
+    );
+    assert_eq!(motion(&json!({"animate_desktop":false})), (false, false));
+}
 pub struct Show {
+    session: String,
     kind: String,
     parent: u32,
+    island: island::Island,
+    stats: widgets::Stats,
+    live: desktop::Live,
+    _bar: Option<bar::Bar>,
     config: Value,
     start: Instant,
     last: Instant,
@@ -286,14 +390,35 @@ pub struct Show {
 }
 impl Show {
     pub fn new(ctx: &Context, kind: &str, parent: u32) -> Self {
-        let config = load("settings.json");
+        let mut config = load("settings.json");
+        if kind == "--overlay" && parent == 0 {
+            background_config(&mut config);
+        }
+        if kind == "--overlay" {
+            weather::start(&config);
+        }
         let texture = if kind == "--overlay" {
             None
         } else {
-            image_file(ctx, &prefs().join("theme-0.png"))
+            image_file(ctx, &base().join("wallpapers/new-year-2027.png"))
         };
         Self {
+            session: std::env::args().nth(3).unwrap_or_default(),
             kind: kind.into(),
+            island: if kind == "--overlay" {
+                island::Island::start(&config)
+            } else {
+                Default::default()
+            },
+            stats: Default::default(),
+            live: Default::default(),
+            _bar: (kind == "--overlay" && config["match_taskbar_icons"] == true).then(|| {
+                bar::Bar::start(
+                    app_icons::icon_theme(&config),
+                    config["cosmic_art"] != false,
+                    config["animate_bar"] != false,
+                )
+            }),
             parent,
             config,
             start: Instant::now(),
@@ -311,11 +436,28 @@ impl eframe::App for Show {
     }
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         let overlay = self.kind == "--overlay";
-        let t = self.start.elapsed().as_secs_f32();
+        let t = self.start.elapsed().as_secs_f32()
+            * if overlay {
+                self.config["fx_speed"].as_f64().unwrap_or(100.) as f32 / 100.
+            } else {
+                1.
+            };
         if self.last.elapsed().as_millis() > 500 {
-            if self.parent != 0 && !system::alive(self.parent) {
+            if overlay && load(SESSION).as_str().is_some_and(|id| id != self.session) {
                 ctx.send_viewport_cmd(ViewportCommand::Close);
                 return;
+            }
+            if self.parent != 0 && !system::alive(self.parent) {
+                if overlay && background_enabled(&self.config) {
+                    self.parent = 0;
+                    background_config(&mut self.config);
+                    if self.config["match_taskbar_icons"] != true {
+                        self._bar = None;
+                    }
+                } else {
+                    ctx.send_viewport_cmd(ViewportCommand::Close);
+                    return;
+                }
             }
             self.last = Instant::now();
         }
@@ -334,6 +476,15 @@ impl eframe::App for Show {
                 .is_some_and(|v| v.iter().any(|e| e == name))
         };
         let mut active = !overlay || desktop;
+        if overlay && self.config["desktop_live"] != false {
+            self.live.paint(
+                ctx,
+                &p,
+                t,
+                app_icons::icon_theme(&self.config),
+                self.config["animate_desktop"] != false,
+            );
+        }
         if !overlay {
             if t > 0.6
                 && ((mx - self.mouse.0).abs() + (my - self.mouse.1).abs() > 10
@@ -394,9 +545,16 @@ impl eframe::App for Show {
                 }
             }
             if !overlay || on("snow") || on("rain") {
-                for i in 1..148 {
+                for i in 1..if overlay {
+                    self.config["fx_density"].as_u64().unwrap_or(148).min(500) as usize
+                } else {
+                    148
+                } {
                     let speed = 24. + noise(i) * 66.;
-                    let x = (noise(i + 2) * w + 15. * (t + i as f32).sin()).rem_euclid(w);
+                    let x = (noise(i + 2) * w
+                        + t * self.config["fx_wind"].as_f64().unwrap_or(0.) as f32
+                        + 15. * (t + i as f32).sin())
+                    .rem_euclid(w);
                     let y = (noise(i + 39) * h + t * speed) % h;
                     if overlay && on("rain") && (!on("snow") || i % 2 == 0) {
                         glow(&p, pos2(x, y), 2., GOLD)
@@ -519,6 +677,16 @@ impl eframe::App for Show {
                 }
             }
         }
-        ctx.request_repaint_after(Duration::from_millis(if active { 33 } else { 280 }));
+        if overlay && desktop {
+            self.stats.paint(&p, r, &self.config);
+        }
+        if overlay {
+            active |= self.island.paint(&p, r, &self.config, desktop || bar);
+        }
+        ctx.request_repaint_after(Duration::from_millis(if active {
+            1000 / self.config["fx_fps"].as_u64().unwrap_or(30).clamp(10, 60)
+        } else {
+            280
+        }));
     }
 }
